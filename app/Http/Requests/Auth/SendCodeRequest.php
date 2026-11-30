@@ -12,9 +12,19 @@ final class SendCodeRequest extends FormRequest
         return true;
     }
 
+    /**
+     * Правила валидации запроса на отправку одноразового кода.
+     *
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
+            /**
+             * Email или номер телефона пользователя в международном формате.
+             *
+             * @example user@example.com
+             */
             'contact' => [
                 'required',
                 'string',
@@ -31,6 +41,9 @@ final class SendCodeRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
