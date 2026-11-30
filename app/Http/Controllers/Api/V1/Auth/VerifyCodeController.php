@@ -7,8 +7,16 @@ use App\Http\Requests\Auth\VerifyCodeRequest;
 use App\Http\Resources\Auth\AuthTokenResource;
 use App\Services\Auth\VerificationService;
 
+/**
+ * @tags Аутентификация
+ */
 final class VerifyCodeController extends Controller
 {
+    /**
+     * Подтвердить код и получить токен доступа.
+     *
+     * Проверяет 4-значный код (до 5 неверных попыток), находит или создаёт пользователя и возвращает Bearer-токен Sanctum.
+     */
     public function __invoke(
         VerifyCodeRequest $request,
         VerificationService $service,

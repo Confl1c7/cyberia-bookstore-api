@@ -12,9 +12,19 @@ final class VerifyCodeRequest extends FormRequest
         return true;
     }
 
+    /**
+     * Правила валидации проверки одноразового кода подтверждения.
+     *
+     * @return array<string, mixed>
+     */
     public function rules(): array
     {
         return [
+            /**
+             * Email или номер телефона, на который был запрошен код.
+             *
+             * @example user@example.com
+             */
             'contact' => [
                 'required',
                 'string',
@@ -28,6 +38,11 @@ final class VerifyCodeRequest extends FormRequest
                     }
                 },
             ],
+            /**
+             * Четырёхзначный код подтверждения.
+             *
+             * @example 1234
+             */
             'code' => [
                 'required',
                 'string',
@@ -36,6 +51,9 @@ final class VerifyCodeRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
