@@ -3,6 +3,10 @@
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\SendVerificationCodeController;
 use App\Http\Controllers\Api\V1\Auth\VerifyCodeController;
+use App\Http\Controllers\Api\V1\Profile\SendContactChangeCodeController;
+use App\Http\Controllers\Api\V1\Profile\ShowProfileController;
+use App\Http\Controllers\Api\V1\Profile\UpdateProfileController;
+use App\Http\Controllers\Api\V1\Profile\VerifyContactChangeController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')
@@ -17,5 +21,15 @@ Route::prefix('v1')
                 Route::middleware('auth:sanctum')->group(function () {
                     Route::post('logout', LogoutController::class)->name('logout');
                 });
+            });
+
+        Route::middleware('auth:sanctum')
+            ->prefix('profile')
+            ->name('profile.')
+            ->group(function () {
+                Route::get('/', ShowProfileController::class)->name('show');
+                Route::put('/', UpdateProfileController::class)->name('update');
+                Route::post('contact/send-code', SendContactChangeCodeController::class)->name('contact.send-code');
+                Route::post('contact/verify', VerifyContactChangeController::class)->name('contact.verify');
             });
     });
