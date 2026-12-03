@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Resources\Catalog;
+
+use App\Models\Book;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @mixin Book
+ */
+final class BookResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->id,
+            'title' => $this->title,
+            'description' => $this->description,
+            'published_year' => $this->published_year,
+            'price' => $this->price,
+            'old_price' => $this->old_price,
+            'author' => AuthorResource::make($this->whenLoaded('author')),
+            'genres' => GenreResource::collection($this->whenLoaded('genres')),
+        ];
+    }
+}

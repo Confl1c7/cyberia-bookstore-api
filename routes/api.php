@@ -3,6 +3,11 @@
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\SendVerificationCodeController;
 use App\Http\Controllers\Api\V1\Auth\VerifyCodeController;
+use App\Http\Controllers\Api\V1\Catalog\AuthorIndexController;
+use App\Http\Controllers\Api\V1\Catalog\AuthorShowController;
+use App\Http\Controllers\Api\V1\Catalog\BookIndexController;
+use App\Http\Controllers\Api\V1\Catalog\BookShowController;
+use App\Http\Controllers\Api\V1\Catalog\GenreIndexController;
 use App\Http\Controllers\Api\V1\Profile\SendContactChangeCodeController;
 use App\Http\Controllers\Api\V1\Profile\ShowProfileController;
 use App\Http\Controllers\Api\V1\Profile\UpdateProfileController;
@@ -31,5 +36,21 @@ Route::prefix('v1')
                 Route::put('/', UpdateProfileController::class)->name('update');
                 Route::post('contact/send-code', SendContactChangeCodeController::class)->name('contact.send-code');
                 Route::post('contact/verify', VerifyContactChangeController::class)->name('contact.verify');
+            });
+
+        Route::get('genres', GenreIndexController::class)->name('genres.index');
+
+        Route::prefix('authors')
+            ->name('authors.')
+            ->group(function () {
+                Route::get('/', AuthorIndexController::class)->name('index');
+                Route::get('{author}', AuthorShowController::class)->whereNumber('author')->name('show');
+            });
+
+        Route::prefix('books')
+            ->name('books.')
+            ->group(function () {
+                Route::get('/', BookIndexController::class)->name('index');
+                Route::get('{book}', BookShowController::class)->whereNumber('book')->name('show');
             });
     });
