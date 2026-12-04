@@ -2,13 +2,19 @@
 
 namespace App\Models;
 
+use App\Builders\BookBuilder;
 use App\Casts\MoneyCast;
 use Database\Factories\BookFactory;
+use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/**
+ * @method static BookBuilder query()
+ */
+#[UseEloquentBuilder(BookBuilder::class)]
 class Book extends Model
 {
     /** @use HasFactory<BookFactory> */
