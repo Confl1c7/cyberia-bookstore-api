@@ -18,7 +18,7 @@ final readonly class BookRepository
         int $perPage = 15,
     ): LengthAwarePaginator {
         return Book::query()
-            ->with(['author', 'genres'])
+            ->with(['author.media', 'genres', 'media'])
             ->withFavoriteFlag($userId)
             ->applyFilters($filters)
             ->applySort($filters->sort)
@@ -28,7 +28,7 @@ final readonly class BookRepository
     public function getByIdWithRelations(int $id, ?int $userId = null): Book
     {
         return Book::query()
-            ->with(['author', 'genres'])
+            ->with(['author.media', 'genres', 'media'])
             ->withFavoriteFlag($userId)
             ->findOrFail($id);
     }
@@ -42,7 +42,7 @@ final readonly class BookRepository
             ->select('books.*')
             ->join('favorites', 'favorites.book_id', '=', 'books.id')
             ->where('favorites.user_id', $user->id)
-            ->with(['author', 'genres'])
+            ->with(['author.media', 'genres', 'media'])
             ->withFavoriteFlag($user->id)
             ->orderByDesc('favorites.created_at')
             ->orderByDesc('favorites.id')

@@ -13,6 +13,7 @@ final readonly class AuthorRepository
     public function paginateWithBooksInfo(int $perPage = 15): LengthAwarePaginator
     {
         return Author::query()
+            ->with('media')
             ->withCount('books')
             ->withMax('books', 'published_year')
             ->orderBy('last_name')
@@ -23,9 +24,10 @@ final readonly class AuthorRepository
     public function getByIdWithBooks(int $id): Author
     {
         return Author::query()
+            ->with('media')
             ->withCount('books')
             ->withMax('books', 'published_year')
-            ->with(['books' => fn($query) => $query->with('genres')->orderByDesc('published_year')])
+            ->with(['books' => fn($query) => $query->with(['genres', 'media'])->orderByDesc('published_year')])
             ->findOrFail($id);
     }
 }
