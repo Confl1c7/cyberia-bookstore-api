@@ -88,4 +88,14 @@ final class BookBuilder extends Builder
 
         return $this->orderBy($column, $direction)->orderByDesc('id');
     }
+
+    public function withFavoriteFlag(?int $userId): self
+    {
+        return $this->when(
+            $userId !== null,
+            fn(self $query) => $query->withExists([
+                'favoritedBy as is_favorite' => fn(Builder $q) => $q->where('user_id', $userId),
+            ]),
+        );
+    }
 }

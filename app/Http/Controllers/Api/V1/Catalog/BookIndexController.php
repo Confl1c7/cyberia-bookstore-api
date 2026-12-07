@@ -23,7 +23,10 @@ final class BookIndexController extends Controller
      */
     public function __invoke(GetBooksRequest $request): AnonymousResourceCollection
     {
-        $books = $this->bookRepository->paginateCatalog($request->toDto());
+        $books = $this->bookRepository->paginateCatalog(
+            $request->toDto(),
+            $request->user('sanctum')?->id,
+        );
 
         return BookResource::collection($books);
     }

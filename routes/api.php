@@ -8,6 +8,10 @@ use App\Http\Controllers\Api\V1\Catalog\AuthorShowController;
 use App\Http\Controllers\Api\V1\Catalog\BookIndexController;
 use App\Http\Controllers\Api\V1\Catalog\BookShowController;
 use App\Http\Controllers\Api\V1\Catalog\GenreIndexController;
+use App\Http\Controllers\Api\V1\Favorites\FavoriteClearController;
+use App\Http\Controllers\Api\V1\Favorites\FavoriteDestroyController;
+use App\Http\Controllers\Api\V1\Favorites\FavoriteIndexController;
+use App\Http\Controllers\Api\V1\Favorites\FavoriteStoreController;
 use App\Http\Controllers\Api\V1\Profile\SendContactChangeCodeController;
 use App\Http\Controllers\Api\V1\Profile\ShowProfileController;
 use App\Http\Controllers\Api\V1\Profile\UpdateProfileController;
@@ -36,6 +40,16 @@ Route::prefix('v1')
                 Route::put('/', UpdateProfileController::class)->name('update');
                 Route::post('contact/send-code', SendContactChangeCodeController::class)->name('contact.send-code');
                 Route::post('contact/verify', VerifyContactChangeController::class)->name('contact.verify');
+            });
+
+        Route::middleware('auth:sanctum')
+            ->prefix('favorites')
+            ->name('favorites.')
+            ->group(function () {
+                Route::get('/', FavoriteIndexController::class)->name('index');
+                Route::delete('/', FavoriteClearController::class)->name('clear');
+                Route::post('{book}', FavoriteStoreController::class)->whereNumber('book')->name('store');
+                Route::delete('{book}', FavoriteDestroyController::class)->whereNumber('book')->name('destroy');
             });
 
         Route::get('genres', GenreIndexController::class)->name('genres.index');

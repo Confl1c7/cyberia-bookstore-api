@@ -23,6 +23,7 @@ final class BookResource extends JsonResource
             'published_year' => $this->published_year,
             'price' => $this->price,
             'old_price' => $this->old_price,
+            'is_favorite' => (bool)$this->resource->getAttribute('is_favorite'),
             'author' => AuthorResource::make($this->whenLoaded('author')),
             'genres' => GenreResource::collection($this->whenLoaded('genres')),
         ];

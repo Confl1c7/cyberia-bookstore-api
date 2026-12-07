@@ -37,4 +37,10 @@ class Book extends Model
     {
         return $this->belongsToMany(Genre::class, 'book_genre', 'book_id', 'genre_id');
     }
+
+    public function favoritedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'favorites', 'book_id', 'user_id')
+            ->withTimestamps();
+    }
 }
