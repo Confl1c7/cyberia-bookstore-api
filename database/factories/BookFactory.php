@@ -26,4 +26,26 @@ class BookFactory extends Factory
             'old_price' => $hasDiscount ? round($price * $faker->randomFloat(2, 1.15, 1.5), 2) : null,
         ];
     }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(function (Book $book): void {
+            $png = base64_decode(
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+            );
+
+            if ($png === false) {
+                return;
+            }
+
+            for ($i = 1; $i <= 2; $i++) {
+                $tempPath = tempnam(sys_get_temp_dir(), 'book_') . '.png';
+                file_put_contents($tempPath, $png);
+
+                $book->addMedia($tempPath)
+                    ->usingFileName("book-{$book->id}-cover-{$i}.png")
+                    ->toMediaCollection('covers');
+            }
+        });
+    }
 }

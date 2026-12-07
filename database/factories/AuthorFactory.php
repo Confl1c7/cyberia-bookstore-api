@@ -24,4 +24,22 @@ class AuthorFactory extends Factory
             'biography' => $faker->realText(300),
         ];
     }
+
+    public function configure(): static
+    {
+        return $this->afterCreating(function (Author $author): void {
+            $tempPath = tempnam(sys_get_temp_dir(), 'author_') . '.png';
+            $png = base64_decode(
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+            );
+
+            if ($png !== false) {
+                file_put_contents($tempPath, $png);
+
+                $author->addMedia($tempPath)
+                    ->usingFileName("author-{$author->id}.png")
+                    ->toMediaCollection('avatar');
+            }
+        });
+    }
 }

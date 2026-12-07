@@ -10,15 +10,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
  * @method static BookBuilder query()
  */
 #[UseEloquentBuilder(BookBuilder::class)]
-class Book extends Model
+class Book extends Model implements HasMedia
 {
     /** @use HasFactory<BookFactory> */
     use HasFactory;
+
+    use InteractsWithMedia;
 
     protected $guarded = ['id'];
 
@@ -42,5 +46,12 @@ class Book extends Model
     {
         return $this->belongsToMany(User::class, 'favorites', 'book_id', 'user_id')
             ->withTimestamps();
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('covers')
+            ->useDisk('public')
+            ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
     }
 }

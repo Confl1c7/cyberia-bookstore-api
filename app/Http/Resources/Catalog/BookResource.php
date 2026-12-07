@@ -5,6 +5,7 @@ namespace App\Http\Resources\Catalog;
 use App\Models\Book;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * @mixin Book
@@ -24,6 +25,10 @@ final class BookResource extends JsonResource
             'price' => $this->price,
             'old_price' => $this->old_price,
             'is_favorite' => (bool)$this->resource->getAttribute('is_favorite'),
+            'covers' => $this->getMedia('covers')->map(fn(Media $media) => [
+                'id' => $media->id,
+                'url' => $media->getFullUrl(),
+            ])->values()->all(),
             'author' => AuthorResource::make($this->whenLoaded('author')),
             'genres' => GenreResource::collection($this->whenLoaded('genres')),
         ];
