@@ -98,4 +98,11 @@ final class BookBuilder extends Builder
             ]),
         );
     }
+
+    public function withRatingStats(): self
+    {
+        return $this
+            ->withCount('reviews')
+            ->withAvg('reviews', 'rating');
+    }
 }

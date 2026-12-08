@@ -17,6 +17,9 @@ final class BookResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $ratingAvg = $this->resource->getAttribute('reviews_avg_rating');
+        $reviewsCount = $this->resource->getAttribute('reviews_count');
+
         return [
             'id' => $this->id,
             'title' => $this->title,
@@ -24,6 +27,8 @@ final class BookResource extends JsonResource
             'published_year' => $this->published_year,
             'price' => $this->price,
             'old_price' => $this->old_price,
+            'rating_avg' => is_numeric($ratingAvg) ? round((float)$ratingAvg, 2) : null,
+            'reviews_count' => is_numeric($reviewsCount) ? (int)$reviewsCount : 0,
             'is_favorite' => (bool)$this->resource->getAttribute('is_favorite'),
             'covers' => $this->getMedia('covers')->map(fn(Media $media) => [
                 'id' => $media->id,
