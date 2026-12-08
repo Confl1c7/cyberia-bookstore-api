@@ -19,6 +19,7 @@ final readonly class BookRepository
     ): LengthAwarePaginator {
         return Book::query()
             ->with(['author.media', 'genres', 'media'])
+            ->withRatingStats()
             ->withFavoriteFlag($userId)
             ->applyFilters($filters)
             ->applySort($filters->sort)
@@ -29,6 +30,7 @@ final readonly class BookRepository
     {
         return Book::query()
             ->with(['author.media', 'genres', 'media'])
+            ->withRatingStats()
             ->withFavoriteFlag($userId)
             ->findOrFail($id);
     }
@@ -43,6 +45,7 @@ final readonly class BookRepository
             ->join('favorites', 'favorites.book_id', '=', 'books.id')
             ->where('favorites.user_id', $user->id)
             ->with(['author.media', 'genres', 'media'])
+            ->withRatingStats()
             ->withFavoriteFlag($user->id)
             ->orderByDesc('favorites.created_at')
             ->orderByDesc('favorites.id')

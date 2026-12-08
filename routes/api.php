@@ -16,6 +16,9 @@ use App\Http\Controllers\Api\V1\Profile\SendContactChangeCodeController;
 use App\Http\Controllers\Api\V1\Profile\ShowProfileController;
 use App\Http\Controllers\Api\V1\Profile\UpdateProfileController;
 use App\Http\Controllers\Api\V1\Profile\VerifyContactChangeController;
+use App\Http\Controllers\Api\V1\Reviews\ReviewIndexController;
+use App\Http\Controllers\Api\V1\Reviews\ReviewStoreController;
+use App\Http\Controllers\Api\V1\Reviews\ReviewVoteController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')
@@ -66,5 +69,17 @@ Route::prefix('v1')
             ->group(function () {
                 Route::get('/', BookIndexController::class)->name('index');
                 Route::get('{book}', BookShowController::class)->whereNumber('book')->name('show');
+                Route::get('{book}/reviews', ReviewIndexController::class)->whereNumber('book')->name('reviews.index');
+
+                Route::middleware('auth:sanctum')->group(function () {
+                    Route::post('{book}/reviews', ReviewStoreController::class)->whereNumber('book')->name('reviews.store');
+                });
+            });
+
+        Route::middleware('auth:sanctum')
+            ->prefix('reviews')
+            ->name('reviews.')
+            ->group(function () {
+                Route::post('{review}/vote', ReviewVoteController::class)->whereNumber('review')->name('vote');
             });
     });
