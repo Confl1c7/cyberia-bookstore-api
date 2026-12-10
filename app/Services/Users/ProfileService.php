@@ -35,7 +35,7 @@ final class ProfileService
         if (Cache::has($cooldownKey)) {
             throw new HttpResponseException(
                 response()->json([
-                    'message' => 'Новый код можно запросить не чаще одного раза в минуту.',
+                    'message' => __('messages.auth.cooldown'),
                 ], Response::HTTP_TOO_MANY_REQUESTS)
             );
         }
@@ -59,7 +59,7 @@ final class ProfileService
 
         if (!is_array($data)) {
             throw ValidationException::withMessages([
-                'code' => ['Код не найден или срок его действия истёк. Запросите новый код.'],
+                'code' => [__('messages.auth.code_expired')],
             ]);
         }
 
@@ -67,7 +67,7 @@ final class ProfileService
             Cache::forget($codeKey);
 
             throw ValidationException::withMessages([
-                'code' => ['Превышено количество неверных попыток. Запросите новый код.'],
+                'code' => [__('messages.auth.too_many_attempts')],
             ]);
         }
 
@@ -78,7 +78,7 @@ final class ProfileService
                 Cache::forget($codeKey);
 
                 throw ValidationException::withMessages([
-                    'code' => ['Превышено количество неверных попыток. Код аннулирован, запросите новый.'],
+                    'code' => [__('messages.auth.too_many_attempts_cancelled')],
                 ]);
             }
 
@@ -88,7 +88,7 @@ final class ProfileService
             ], self::CODE_TTL_SECONDS);
 
             throw ValidationException::withMessages([
-                'code' => ['Неверный код подтверждения.'],
+                'code' => [__('messages.auth.code_incorrect')],
             ]);
         }
 
@@ -101,7 +101,7 @@ final class ProfileService
 
         if ($isTaken) {
             throw ValidationException::withMessages([
-                'contact' => ['Этот email или номер телефона уже занят другим пользователем.'],
+                'contact' => [__('messages.profile.contact_taken')],
             ]);
         }
 

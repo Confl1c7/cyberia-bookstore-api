@@ -20,7 +20,7 @@ final class ReviewService
 
         if ($alreadyExists) {
             throw ValidationException::withMessages([
-                'book' => ['Вы уже оставили отзыв на эту книгу.'],
+                'book' => [__('messages.reviews.already_exists')],
             ]);
         }
 
@@ -39,7 +39,7 @@ final class ReviewService
     {
         if ($review->user_id === $user->id) {
             throw ValidationException::withMessages([
-                'review' => ['Нельзя голосовать за собственный отзыв.'],
+                'review' => [__('messages.reviews.self_vote_forbidden')],
             ]);
         }
 

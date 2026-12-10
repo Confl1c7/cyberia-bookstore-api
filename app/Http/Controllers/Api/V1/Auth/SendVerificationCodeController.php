@@ -23,6 +23,6 @@ final class SendVerificationCodeController extends Controller
     ): MessageResource {
         $service->sendCode($request->validated('contact'));
 
-        return MessageResource::make('Код подтверждения отправлен.');
+        return MessageResource::make(__('messages.auth.code_sent'));
     }
 }

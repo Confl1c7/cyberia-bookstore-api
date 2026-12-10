@@ -25,7 +25,7 @@ final class ReviewResource extends JsonResource
             $fullName = trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? ''));
             $authorData = [
                 'id' => $user->id,
-                'name' => $fullName !== '' ? $fullName : 'Пользователь #' . $user->id,
+                'name' => $fullName !== '' ? $fullName : __('messages.reviews.anonymous_user', ['id' => $user->id]),
             ];
         }
 

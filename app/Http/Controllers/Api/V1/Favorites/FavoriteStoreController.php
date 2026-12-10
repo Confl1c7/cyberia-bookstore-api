@@ -29,6 +29,6 @@ final class FavoriteStoreController extends Controller
 
         $this->favoriteService->add($user, $book);
 
-        return MessageResource::make('Книга добавлена в избранное.');
+        return MessageResource::make(__('messages.favorites.added'));
     }
 }
