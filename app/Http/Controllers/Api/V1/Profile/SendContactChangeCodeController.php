@@ -27,6 +27,6 @@ final class SendContactChangeCodeController extends Controller
 
         $service->sendContactChangeCode($user, $request->validated('contact'));
 
-        return MessageResource::make('Код подтверждения отправлен на новый контакт.');
+        return MessageResource::make(__('messages.profile.contact_code_sent'));
     }
 }

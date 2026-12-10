@@ -28,6 +28,6 @@ final class FavoriteClearController extends Controller
 
         $this->favoriteService->clear($user);
 
-        return MessageResource::make('Список избранного очищен.');
+        return MessageResource::make(__('messages.favorites.cleared'));
     }
 }

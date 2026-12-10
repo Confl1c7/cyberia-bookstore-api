@@ -39,7 +39,7 @@ final class SendContactChangeCodeRequest extends FormRequest
                     $isPhone = preg_match('/^\+[1-9]\d{9,14}$/', $contact) === 1;
 
                     if (!$isEmail && !$isPhone) {
-                        $fail('Укажите корректный email или номер телефона в международном формате (например, +79991234567).');
+                        $fail(__('messages.auth.contact_invalid_with_example'));
 
                         return;
                     }
@@ -49,7 +49,7 @@ final class SendContactChangeCodeRequest extends FormRequest
                     $validator = Validator::make(
                         [$field => $contact],
                         [$field => [Rule::unique('users', $field)->ignore($userId)]],
-                        [$field . '.unique' => 'Этот email или номер телефона уже занят другим пользователем.'],
+                        [$field . '.unique' => __('messages.profile.contact_taken')],
                     );
 
                     if ($validator->fails()) {
@@ -66,7 +66,7 @@ final class SendContactChangeCodeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'contact.required' => 'Укажите новый email или номер телефона.',
+            'contact.required' => __('messages.profile.contact_required'),
         ];
     }
 

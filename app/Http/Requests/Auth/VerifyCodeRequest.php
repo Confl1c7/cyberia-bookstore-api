@@ -34,7 +34,7 @@ final class VerifyCodeRequest extends FormRequest
                     $isPhone = preg_match('/^\+[1-9]\d{9,14}$/', (string)$value) === 1;
 
                     if (!$isEmail && !$isPhone) {
-                        $fail('Укажите корректный email или номер телефона.');
+                        $fail(__('messages.auth.contact_invalid'));
                     }
                 },
             ],
@@ -57,9 +57,9 @@ final class VerifyCodeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'contact.required' => 'Укажите email или номер телефона.',
-            'code.required' => 'Введите код подтверждения.',
-            'code.digits' => 'Код подтверждения должен состоять из 4 цифр.',
+            'contact.required' => __('messages.auth.contact_required'),
+            'code.required' => __('messages.auth.code_required'),
+            'code.digits' => __('messages.auth.code_digits'),
         ];
     }
 

@@ -29,6 +29,6 @@ final class FavoriteDestroyController extends Controller
 
         $this->favoriteService->remove($user, $book);
 
-        return MessageResource::make('Книга удалена из избранного.');
+        return MessageResource::make(__('messages.favorites.removed'));
     }
 }

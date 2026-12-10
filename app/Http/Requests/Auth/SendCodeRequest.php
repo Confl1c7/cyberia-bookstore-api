@@ -34,7 +34,7 @@ final class SendCodeRequest extends FormRequest
                     $isPhone = preg_match('/^\+[1-9]\d{9,14}$/', (string)$value) === 1;
 
                     if (!$isEmail && !$isPhone) {
-                        $fail('Укажите корректный email или номер телефона в международном формате (например, +79991234567).');
+                        $fail(__('messages.auth.contact_invalid_with_example'));
                     }
                 },
             ],
@@ -47,7 +47,7 @@ final class SendCodeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'contact.required' => 'Укажите email или номер телефона.',
+            'contact.required' => __('messages.auth.contact_required'),
         ];
     }
 

@@ -20,6 +20,6 @@ final class LogoutController extends Controller
     {
         $request->user()?->currentAccessToken()?->delete();
 
-        return MessageResource::make('Вы успешно вышли из системы.');
+        return MessageResource::make(__('messages.auth.logged_out'));
     }
 }
