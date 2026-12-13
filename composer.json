@@ -12,6 +12,7 @@
         "laravel/sanctum": "^4.0",
         "laravel/telescope": "^5.29",
         "laravel/tinker": "^3.0",
+        "predis/predis": "^3.8",
         "spatie/laravel-medialibrary": "^11.23"
     },
     "require-dev": {
