@@ -2,10 +2,10 @@
 
 namespace App\Services\Auth;
 
+use App\Contracts\CodeSenderInterface;
 use App\Models\User;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -16,6 +16,11 @@ final class VerificationService
     private const int COOLDOWN_SECONDS = 60;
 
     private const int MAX_ATTEMPTS = 5;
+
+    public function __construct(
+        private readonly CodeSenderInterface $codeSender,
+    ) {
+    }
 
     public function sendCode(string $contact): void
     {
@@ -29,7 +34,7 @@ final class VerificationService
             );
         }
 
-        $code = (string)random_int(1000, 9999);
+        $code = (string) random_int(1000, 9999);
 
         Cache::put($this->codeKey($contact), [
             'code' => $code,
@@ -38,7 +43,7 @@ final class VerificationService
 
         Cache::put($cooldownKey, true, self::COOLDOWN_SECONDS);
 
-        Log::info("Код подтверждения для {$contact}: {$code}");
+        $this->codeSender->send($contact, $code);
     }
 
     public function verifyCode(string $contact, string $code): array
@@ -60,8 +65,8 @@ final class VerificationService
             ]);
         }
 
-        if (!hash_equals((string)$data['code'], $code)) {
-            $attempts = (int)$data['attempts'] + 1;
+        if (!hash_equals((string) $data['code'], $code)) {
+            $attempts = (int) $data['attempts'] + 1;
 
             if ($attempts >= self::MAX_ATTEMPTS) {
                 Cache::forget($codeKey);

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Contracts\CodeSenderInterface;
+use App\Services\Auth\LogCodeSender;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\SecurityScheme;
@@ -12,6 +14,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         Scramble::ignoreDefaultRoutes();
+
+        $this->app->bind(CodeSenderInterface::class, LogCodeSender::class);
     }
 
     public function boot(): void
