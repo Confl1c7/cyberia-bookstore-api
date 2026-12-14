@@ -12,7 +12,9 @@ final class LogCodeSender implements CodeSenderInterface
     public function send(string $contact, string $code): void
     {
         if (str_contains($contact, '@')) {
-            Mail::to($contact)->queue(new VerificationCodeMail($code));
+            Mail::to($contact)->queue(
+                (new VerificationCodeMail($code))->onQueue('high')
+            );
 
             return;
         }
