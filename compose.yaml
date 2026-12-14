@@ -20,7 +20,7 @@ services:
       dockerfile: docker/php/Dockerfile
     container_name: book-store-worker
     working_dir: /var/www
-    command: php artisan queue:work --tries=3
+    command: php artisan horizon
     restart: unless-stopped
     environment:
       DB_HOST: postgres
