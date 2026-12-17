@@ -36,7 +36,7 @@ class AdminsTable
             ->recordActions([
                 EditAction::make(),
                 DeleteAction::make()
-                    ->hidden(fn (Admin $record): bool => $record->id === Auth::guard('admin')->id()),
+                    ->hidden(fn(Admin $record): bool => $record->id === Auth::guard('admin')->id()),
             ]);
     }
 }
