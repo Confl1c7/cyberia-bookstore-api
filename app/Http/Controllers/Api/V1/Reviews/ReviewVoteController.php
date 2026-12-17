@@ -29,7 +29,7 @@ final class ReviewVoteController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $this->reviewService->vote($user, $review, $request->validated('vote'));
+        $this->reviewService->vote($user, $review, $request->vote());
         $updatedReview = $this->reviewRepository->getWithHelpfulness($review);
 
         return ReviewResource::make($updatedReview);

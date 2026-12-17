@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Catalog;
 
 use App\DTOs\Api\V1\Catalog\BookFilterDTO;
+use App\Enums\BookSort;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -29,6 +30,7 @@ final class GetBooksRequest extends FormRequest
                 'integer',
                 'min:1',
             ],
+
             /**
              * Фильтр по ID жанра
              *
@@ -39,6 +41,7 @@ final class GetBooksRequest extends FormRequest
                 'integer',
                 'min:1',
             ],
+
             /**
              * Минимальный год издания
              *
@@ -50,6 +53,7 @@ final class GetBooksRequest extends FormRequest
                 'min:1000',
                 'max:2100',
             ],
+
             /**
              * Максимальный год издания
              *
@@ -61,6 +65,7 @@ final class GetBooksRequest extends FormRequest
                 'min:1000',
                 'max:2100',
             ],
+
             /**
              * Минимальная цена
              *
@@ -71,6 +76,7 @@ final class GetBooksRequest extends FormRequest
                 'numeric',
                 'min:0',
             ],
+
             /**
              * Максимальная цена
              *
@@ -81,28 +87,27 @@ final class GetBooksRequest extends FormRequest
                 'numeric',
                 'min:0',
             ],
+
             /**
              * Поле и направление сортировки (created_at, -created_at, price, -price, year, -year)
              *
-             * @example -price
+             * @example price
              */
             'sort' => [
                 'nullable',
                 'string',
-                Rule::in([
-                    'created_at',
-                    '-created_at',
-                    'price',
-                    '-price',
-                    'year',
-                    '-year',
-                ]),
+                Rule::enum(BookSort::class),
             ],
         ];
     }
 
+    public function sort(): BookSort
+    {
+        return $this->enum('sort', BookSort::class) ?? BookSort::Newest;
+    }
+
     public function toDto(): BookFilterDTO
     {
-        return BookFilterDTO::fromArray($this->validated());
+        return BookFilterDTO::fromArray($this->validated(), $this->sort());
     }
 }

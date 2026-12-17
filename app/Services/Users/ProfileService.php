@@ -2,24 +2,15 @@
 
 namespace App\Services\Users;
 
-use App\Contracts\CodeSenderInterface;
 use App\DTOs\Api\V1\Users\ProfileUpdateDTO;
 use App\Models\User;
-use Illuminate\Http\Exceptions\HttpResponseException;
-use Illuminate\Support\Facades\Cache;
+use App\Services\Auth\VerificationCodeManager;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpFoundation\Response;
 
 final class ProfileService
 {
-    private const int CODE_TTL_SECONDS = 300;
-
-    private const int COOLDOWN_SECONDS = 60;
-
-    private const int MAX_ATTEMPTS = 5;
-
     public function __construct(
-        private readonly CodeSenderInterface $codeSender,
+        private readonly VerificationCodeManager $codeManager,
     ) {
     }
 
@@ -35,67 +26,12 @@ final class ProfileService
 
     public function sendContactChangeCode(User $user, string $contact): void
     {
-        $cooldownKey = $this->cooldownKey($user->id, $contact);
-
-        if (Cache::has($cooldownKey)) {
-            throw new HttpResponseException(
-                response()->json([
-                    'message' => __('messages.auth.cooldown'),
-                ], Response::HTTP_TOO_MANY_REQUESTS)
-            );
-        }
-
-        $code = (string) random_int(1000, 9999);
-
-        Cache::put($this->codeKey($user->id, $contact), [
-            'code' => $code,
-            'attempts' => 0,
-        ], self::CODE_TTL_SECONDS);
-
-        Cache::put($cooldownKey, true, self::COOLDOWN_SECONDS);
-
-        $this->codeSender->send($contact, $code);
+        $this->codeManager->send($this->scope($user->id, $contact), $contact);
     }
 
     public function verifyContactChange(User $user, string $contact, string $code): User
     {
-        $codeKey = $this->codeKey($user->id, $contact);
-        $data = Cache::get($codeKey);
-
-        if (!is_array($data)) {
-            throw ValidationException::withMessages([
-                'code' => [__('messages.auth.code_expired')],
-            ]);
-        }
-
-        if ($data['attempts'] >= self::MAX_ATTEMPTS) {
-            Cache::forget($codeKey);
-
-            throw ValidationException::withMessages([
-                'code' => [__('messages.auth.too_many_attempts')],
-            ]);
-        }
-
-        if (!hash_equals((string) $data['code'], $code)) {
-            $attempts = (int) $data['attempts'] + 1;
-
-            if ($attempts >= self::MAX_ATTEMPTS) {
-                Cache::forget($codeKey);
-
-                throw ValidationException::withMessages([
-                    'code' => [__('messages.auth.too_many_attempts_cancelled')],
-                ]);
-            }
-
-            Cache::put($codeKey, [
-                'code' => $data['code'],
-                'attempts' => $attempts,
-            ], self::CODE_TTL_SECONDS);
-
-            throw ValidationException::withMessages([
-                'code' => [__('messages.auth.code_incorrect')],
-            ]);
-        }
+        $this->codeManager->verify($this->scope($user->id, $contact), $code);
 
         $field = filter_var($contact, FILTER_VALIDATE_EMAIL) !== false ? 'email' : 'phone';
 
@@ -110,9 +46,6 @@ final class ProfileService
             ]);
         }
 
-        Cache::forget($codeKey);
-        Cache::forget($this->cooldownKey($user->id, $contact));
-
         $user->update([
             $field => $contact,
         ]);
@@ -120,13 +53,8 @@ final class ProfileService
         return $user->refresh();
     }
 
-    private function codeKey(int $userId, string $contact): string
+    private function scope(int $userId, string $contact): string
     {
-        return 'profile:contact:code:' . $userId . ':' . sha1($contact);
-    }
-
-    private function cooldownKey(int $userId, string $contact): string
-    {
-        return 'profile:contact:cooldown:' . $userId . ':' . sha1($contact);
+        return 'profile:contact:' . $userId . ':' . sha1($contact);
     }
 }

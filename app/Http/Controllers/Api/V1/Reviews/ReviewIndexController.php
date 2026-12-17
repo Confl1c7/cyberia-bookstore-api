@@ -26,7 +26,7 @@ final class ReviewIndexController extends Controller
     {
         $reviews = $this->reviewRepository->paginateByBook(
             $book,
-            $request->validated('sort'),
+            $request->sort(),
         );
 
         return ReviewResource::collection($reviews);

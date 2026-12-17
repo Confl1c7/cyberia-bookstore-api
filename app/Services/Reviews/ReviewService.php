@@ -3,6 +3,7 @@
 namespace App\Services\Reviews;
 
 use App\DTOs\Api\V1\Reviews\StoreReviewDTO;
+use App\Enums\ReviewVoteType;
 use App\Models\Book;
 use App\Models\Review;
 use App\Models\ReviewVote;
@@ -35,7 +36,7 @@ final class ReviewService
         ]);
     }
 
-    public function vote(User $user, Review $review, string $vote): void
+    public function vote(User $user, Review $review, ReviewVoteType $vote): void
     {
         if ($review->user_id === $user->id) {
             throw ValidationException::withMessages([
@@ -43,7 +44,7 @@ final class ReviewService
             ]);
         }
 
-        $value = $vote === 'up' ? 1 : -1;
+        $value = $vote->scoreValue();
 
         $existingVote = ReviewVote::query()
             ->where('user_id', $user->id)

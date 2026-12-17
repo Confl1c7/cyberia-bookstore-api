@@ -5,6 +5,7 @@ namespace App\Http\Resources\Catalog;
 use App\Models\Genre;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Http\Resources\MissingValue;
 
 /**
  * @mixin Genre
@@ -12,7 +13,12 @@ use Illuminate\Http\Resources\Json\JsonResource;
 final class GenreResource extends JsonResource
 {
     /**
-     * @return array<string, mixed>
+     * @return array{
+     *     id: int,
+     *     name: string,
+     *     slug: string,
+     *     books_count: int|MissingValue
+     * }
      */
     public function toArray(Request $request): array
     {

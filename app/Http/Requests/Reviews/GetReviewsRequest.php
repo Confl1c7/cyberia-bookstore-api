@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Reviews;
 
+use App\Enums\ReviewSort;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,13 +27,13 @@ final class GetReviewsRequest extends FormRequest
             'sort' => [
                 'nullable',
                 'string',
-                Rule::in([
-                    'created_at',
-                    '-created_at',
-                    'rating',
-                    '-rating',
-                ]),
+                Rule::enum(ReviewSort::class),
             ],
         ];
+    }
+
+    public function sort(): ReviewSort
+    {
+        return $this->enum('sort', ReviewSort::class) ?? ReviewSort::Newest;
     }
 }

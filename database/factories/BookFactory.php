@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\MediaCollectionType;
 use App\Models\Author;
 use App\Models\Book;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -44,7 +45,7 @@ class BookFactory extends Factory
 
                 $book->addMedia($tempPath)
                     ->usingFileName("book-{$book->id}-cover-{$i}.png")
-                    ->toMediaCollection('covers');
+                    ->toMediaCollection(MediaCollectionType::Covers->value);
             }
         });
     }
