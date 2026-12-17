@@ -37,7 +37,7 @@ it('logs in with valid code and returns sanctum token', function () {
         'contact' => $contact,
     ])->assertOk();
 
-    $cached = Cache::get('auth:code:' . sha1($contact));
+    $cached = Cache::get('auth:' . sha1($contact) . ':code');
     expect($cached)->toBeArray();
 
     $response = $this->postJson('/api/v1/auth/verify-code', [
@@ -87,7 +87,7 @@ it('blocks verification even with valid code after 5 failed attempts', function 
         'contact' => $contact,
     ])->assertOk();
 
-    $cached = Cache::get('auth:code:' . sha1($contact));
+    $cached = Cache::get('auth:' . sha1($contact) . ':code');
     $realCode = (string) $cached['code'];
     $wrongCode = $realCode === '1111' ? '2222' : '1111';
 

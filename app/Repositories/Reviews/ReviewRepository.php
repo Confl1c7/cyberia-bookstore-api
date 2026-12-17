@@ -2,6 +2,7 @@
 
 namespace App\Repositories\Reviews;
 
+use App\Enums\ReviewSort;
 use App\Models\Book;
 use App\Models\Review;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -11,28 +12,18 @@ final readonly class ReviewRepository
     /**
      * @return LengthAwarePaginator<int, Review>
      */
-    public function paginateByBook(Book $book, ?string $sort = null, int $perPage = 15): LengthAwarePaginator
-    {
-        $query = Review::query()
+    public function paginateByBook(
+        Book $book,
+        ReviewSort $sort = ReviewSort::Newest,
+        int $perPage = 15,
+    ): LengthAwarePaginator {
+        return Review::query()
             ->where('book_id', $book->id)
             ->with('user')
-            ->withSum('votes as helpfulness', 'value');
-
-        if ($sort === null || $sort === '') {
-            $query->orderByDesc('created_at')->orderByDesc('id');
-        } else {
-            $direction = str_starts_with($sort, '-') ? 'desc' : 'asc';
-            $field = ltrim($sort, '-');
-
-            $column = match ($field) {
-                'rating' => 'rating',
-                default => 'created_at',
-            };
-
-            $query->orderBy($column, $direction)->orderByDesc('id');
-        }
-
-        return $query->paginate($perPage);
+            ->withSum('votes as helpfulness', 'value')
+            ->orderBy($sort->column(), $sort->direction())
+            ->orderByDesc('id')
+            ->paginate($perPage);
     }
 
     public function getWithHelpfulness(Review $review): Review

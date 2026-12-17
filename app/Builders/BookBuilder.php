@@ -3,6 +3,7 @@
 namespace App\Builders;
 
 use App\DTOs\Api\V1\Catalog\BookFilterDTO;
+use App\Enums\BookSort;
 use App\Models\Book;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -58,7 +59,7 @@ final class BookBuilder extends Builder
     {
         return $this->when(
             $priceFrom !== null,
-            fn(self $query) => $query->where('price', '>=', $priceFrom),
+            fn(self $query) => $query->where('price', '>=', (int) round($priceFrom * 100)),
         );
     }
 
@@ -66,27 +67,15 @@ final class BookBuilder extends Builder
     {
         return $this->when(
             $priceTo !== null,
-            fn(self $query) => $query->where('price', '<=', $priceTo),
+            fn(self $query) => $query->where('price', '<=', (int) round($priceTo * 100)),
         );
     }
 
-    public function applySort(?string $sort): self
+    public function applySort(BookSort $sort = BookSort::Newest): self
     {
-        if ($sort === null || $sort === '') {
-            return $this->orderByDesc('created_at')->orderByDesc('id');
-        }
-
-        $direction = str_starts_with($sort, '-') ? 'desc' : 'asc';
-        $field = ltrim($sort, '-');
-
-        $column = match ($field) {
-            'created_at' => 'created_at',
-            'price' => 'price',
-            'year' => 'published_year',
-            default => 'created_at',
-        };
-
-        return $this->orderBy($column, $direction)->orderByDesc('id');
+        return $this
+            ->orderBy($sort->column(), $sort->direction())
+            ->orderByDesc('id');
     }
 
     public function withFavoriteFlag(?int $userId): self
@@ -94,7 +83,7 @@ final class BookBuilder extends Builder
         return $this->when(
             $userId !== null,
             fn(self $query) => $query->withExists([
-                'favoritedBy as is_favorite' => fn(Builder $q) => $q->where('user_id', $userId),
+                'favorites as is_favorite' => fn(Builder $q) => $q->where('user_id', $userId),
             ]),
         );
     }

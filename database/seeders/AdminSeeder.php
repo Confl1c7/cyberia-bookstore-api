@@ -9,7 +9,7 @@ class AdminSeeder extends Seeder
 {
     public function run(): void
     {
-        Admin::query()->updateOrCreate(
+        Admin::query()->firstOrCreate(
             ['email' => 'admin@bookstore.local'],
             [
                 'name' => 'Администратор',

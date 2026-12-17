@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Builders\BookBuilder;
 use App\Casts\MoneyCast;
+use App\Enums\MediaCollectionType;
 use Database\Factories\BookFactory;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -56,7 +57,7 @@ class Book extends Model implements HasMedia
 
     public function registerMediaCollections(): void
     {
-        $this->addMediaCollection('covers')
+        $this->addMediaCollection(MediaCollectionType::Covers->value)
             ->useDisk('public')
             ->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
     }

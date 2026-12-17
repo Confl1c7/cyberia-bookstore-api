@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Reviews;
 
+use App\Enums\ReviewVoteType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,8 +27,13 @@ final class VoteReviewRequest extends FormRequest
             'vote' => [
                 'required',
                 'string',
-                Rule::in(['up', 'down']),
+                Rule::enum(ReviewVoteType::class),
             ],
         ];
+    }
+
+    public function vote(): ReviewVoteType
+    {
+        return $this->enum('vote', ReviewVoteType::class) ?? ReviewVoteType::Up;
     }
 }
