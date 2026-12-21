@@ -3,11 +3,13 @@
 namespace App\Services\Auth;
 
 use App\Models\User;
+use App\Services\Audit\AuditLogger;
 
 final class VerificationService
 {
     public function __construct(
         private readonly VerificationCodeManager $codeManager,
+        private readonly AuditLogger $auditLogger,
     ) {
     }
 
@@ -25,6 +27,8 @@ final class VerificationService
 
         $user = $this->findOrCreateUser($contact);
         $token = $user->createToken('auth_token')->plainTextToken;
+
+        $this->auditLogger->logLogin($user, $contact);
 
         return [
             'user' => $user,
