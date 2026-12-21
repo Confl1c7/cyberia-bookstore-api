@@ -5,7 +5,9 @@ namespace App\Models;
 use App\Builders\BookBuilder;
 use App\Casts\MoneyCast;
 use App\Enums\MediaCollectionType;
+use App\Observers\AuditableObserver;
 use Database\Factories\BookFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,7 +20,9 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 /**
  * @method static BookBuilder query()
  */
+#[ObservedBy(AuditableObserver::class)]
 #[UseEloquentBuilder(BookBuilder::class)]
+
 class Book extends Model implements HasMedia
 {
     /** @use HasFactory<BookFactory> */
