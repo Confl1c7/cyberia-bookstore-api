@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\V1\Auth\LogoutController;
 use App\Http\Controllers\Api\V1\Auth\SendVerificationCodeController;
+use App\Http\Controllers\Api\V1\Auth\SocialCallbackController;
+use App\Http\Controllers\Api\V1\Auth\SocialRedirectController;
 use App\Http\Controllers\Api\V1\Auth\VerifyCodeController;
 use App\Http\Controllers\Api\V1\Catalog\AuthorIndexController;
 use App\Http\Controllers\Api\V1\Catalog\AuthorShowController;
@@ -29,6 +31,8 @@ Route::prefix('v1')
             ->group(function () {
                 Route::post('send-code', SendVerificationCodeController::class)->name('send-code');
                 Route::post('verify-code', VerifyCodeController::class)->name('verify-code');
+                Route::get('{provider}/redirect', SocialRedirectController::class)->name('social.redirect');
+                Route::post('{provider}/callback', SocialCallbackController::class)->name('social.callback');
 
                 Route::middleware('auth:sanctum')->group(function () {
                     Route::post('logout', LogoutController::class)->name('logout');
