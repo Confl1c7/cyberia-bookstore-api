@@ -14,6 +14,7 @@ return [
         'too_many_attempts' => 'Too many invalid attempts. Please request a new code.',
         'too_many_attempts_cancelled' => 'Too many invalid attempts. The code has been cancelled, please request a new one.',
         'code_incorrect' => 'Invalid verification code.',
+        'social_failed' => 'Failed to authenticate via external provider. Please check the code and try again.',
     ],
     'profile' => [
         'contact_code_sent' => 'Verification code has been sent to the new contact.',
